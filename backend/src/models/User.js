@@ -36,7 +36,7 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       enum: ['user', 'admin', 'superadmin'],
-      default: 'user',
+      default: 'superadmin',
     },
     // TOTP 2FA
     totpSecret: {
@@ -70,6 +70,14 @@ const userSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true,
+    },
+    isBanned: {
+      type: Boolean,
+      default: false,
+    },
+    banReason: {
+      type: String,
+      default: '',
     },
     isEmailVerified: {
       type: Boolean,

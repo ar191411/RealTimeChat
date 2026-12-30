@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const {
-  getUsers, updateUser, deleteUser,
+  getUsers, updateUser, deleteUser, blockUser,
   adminGetGroups, adminDeleteGroup,
   getFlaggedMessages, moderateMessage, banUserFromGroup,
   getAnalytics,
@@ -16,6 +16,7 @@ router.get('/analytics', ...adminOnly, getAnalytics);
 router.get('/users', ...adminOnly, getUsers);
 router.put('/users/:id', ...adminOnly, updateUser);
 router.delete('/users/:id', ...adminOnly, deleteUser);
+router.post('/users/:id/block', ...adminOnly, blockUser);
 
 // Group management
 router.get('/groups', ...adminOnly, adminGetGroups);

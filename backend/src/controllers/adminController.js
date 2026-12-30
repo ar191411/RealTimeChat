@@ -60,6 +60,37 @@ const deleteUser = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
+// Admin Block User
+const blockUser = async (req, res) => {
+  try {
+    const { reason } = req.body;
+
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        isBanned: true,
+        banReason: reason || 'Blocked by admin',
+        refreshTokens: [],
+      },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const io = req.app.get('io');
+
+    if (io) {
+      io.to(`user_${user._id}`).emit('account_blocked');
+    }
+
+    res.json({ message: 'User blocked successfully' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
 
 // ─── Group Management ─────────────────────────────────────────────────────────
 const adminGetGroups = async (req, res) => {
@@ -244,6 +275,7 @@ module.exports = {
   getUsers,
   updateUser,
   deleteUser,
+  blockUser,
   adminGetGroups,
   adminDeleteGroup,
   getFlaggedMessages,

@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
+import toast from 'react-hot-toast';
 
 const SocketContext = createContext(null);
 
 export const SocketProvider = ({ children }) => {
-  const { accessToken, isAuthenticated, updateUser } = useAuth();
+  const { accessToken, isAuthenticated, logout } = useAuth();
   const socketRef = useRef(null);
   const [connected, setConnected] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState(new Set());
@@ -36,6 +37,11 @@ export const SocketProvider = ({ children }) => {
 
     socket.on('disconnect', () => {
       setConnected(false);
+    });
+    socket.on('account_blocked', async () => {
+      toast.error('Your account has been blocked by admin');
+      socket.disconnect();
+      await logout();
     });
 
     socket.on('user_status_change', ({ userId, status }) => {

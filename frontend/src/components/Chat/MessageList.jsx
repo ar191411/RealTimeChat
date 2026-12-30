@@ -90,7 +90,7 @@ export default function MessageList({ messages, onOpenUserProfile }) {
       {/* Top status */}
       {loadingOlder && (
         <div className="flex justify-center py-2">
-          <div className="w-5 h-5 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
         </div>
       )}
       {!hasMore && messages.length > 0 && (

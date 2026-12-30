@@ -33,7 +33,7 @@ const messageSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['text', 'image', 'video', 'document', 'system', 'gif'],
+      enum: ['text', 'image', 'video', 'audio', 'document', 'system', 'gif'],
       default: 'text',
     },
     sender: {

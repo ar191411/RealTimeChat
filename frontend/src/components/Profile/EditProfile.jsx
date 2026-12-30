@@ -1,14 +1,39 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useChat } from '../../context/ChatContext';
+import { useSocket } from '../../context/SocketContext';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
 import Avatar from '../common/Avatar';
-import { Camera } from 'lucide-react';
+import StatusBadge from '../common/StatusBadge';
+import { Camera, MessageCircle } from 'lucide-react';
 import TOTPSetup from '../Auth/TOTPSetup';
 import { DM_PRIVACY_OPTIONS } from '../../utils/constants';
 
 export default function EditProfile() {
   const { user, updateUser } = useAuth();
+  const { openChat, loadConversations } = useChat();
+  const { onlineUsers } = useSocket();
+  const navigate = useNavigate();
+
+  const [friends, setFriends] = useState([]);
+  const [loadingFriends, setLoadingFriends] = useState(true);
+  useEffect(() => {
+    const loadFriends = async () => {
+      try {
+        const { data } = await api.get('/users/me/friends');
+        setFriends(data.friends || []);
+      } catch (error) {
+        console.error('Load friends error:', error);
+        toast.error('Unable to load friends');
+      } finally {
+        setLoadingFriends(false);
+      }
+    };
+
+    loadFriends();
+  }, []);
   const [form, setForm] = useState({
     username: user?.username || '',
     bio: user?.bio || '',
@@ -31,8 +56,9 @@ export default function EditProfile() {
       const { data } = await api.put('/users/me/avatar', fd);
       updateUser(data.user);
       toast.success('Avatar updated');
-    } catch {
-      toast.error('Failed to upload avatar');
+    } catch (err) {
+      console.log('Avatar upload error:', err.response?.data || err.message);
+      toast.error(err.response?.data?.message || 'Failed to upload avatar');
     }
   };
 
@@ -142,6 +168,8 @@ export default function EditProfile() {
           </button>
         </div>
       </form>
+
+      
 
       {showTOTPSetup && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">

@@ -25,7 +25,7 @@ export default function MessageBubble({ message, isOwn, isConsecutive, onOpenUse
   if (message.type === 'system') {
     return (
       <div className="flex items-center justify-center py-1">
-        <span className="text-xs text-gray-500 bg-gray-800 px-3 py-1 rounded-full">
+        <span className="text-xs text-white bg-green-700 px-3 py-1 rounded-full">
           {message.content}
         </span>
       </div>
@@ -70,9 +70,8 @@ export default function MessageBubble({ message, isOwn, isConsecutive, onOpenUse
 
   return (
     <div
-      className={`group flex items-start gap-2.5 px-1 py-0.5 rounded-lg hover:bg-gray-800/50 transition-colors ${
-        isOwn ? 'flex-row-reverse' : ''
-      } ${isConsecutive ? 'mt-0' : 'mt-3'}`}
+      className={`group flex items-start gap-2.5 px-1 py-0.5 rounded-lg hover:bg-white transition-colors ${isOwn ? 'flex-row-reverse' : ''
+        } ${isConsecutive ? 'mt-0' : 'mt-3'}`}
       onMouseEnter={() => setShowActions(true)}
       onMouseLeave={() => { setShowActions(false); setShowEmojiPicker(false); }}
     >
@@ -94,21 +93,20 @@ export default function MessageBubble({ message, isOwn, isConsecutive, onOpenUse
         {!isConsecutive && (
           <div className={`flex items-center gap-2 mb-1 ${isOwn ? 'flex-row-reverse' : ''}`}>
             <button
-              className="text-sm font-semibold text-gray-200 hover:underline"
+              className="text-sm font-semibold text-green-950 hover:underline"
               onClick={() => !isOwn && onOpenUserProfile(message.sender)}
             >
               {isOwn ? 'You' : message.sender?.username}
             </button>
-            <span className="text-xs text-gray-500">{formatMessageTime(message.createdAt)}</span>
+            <span className="text-xs text-gray-900">{formatMessageTime(message.createdAt)}</span>
             {message.isEdited && <span className="text-xs text-gray-500">(edited)</span>}
           </div>
         )}
 
         {/* Reply-to */}
         {message.replyTo && !isDeleted && (
-          <div className={`text-xs bg-gray-700/50 border-l-2 border-brand-500 px-2 py-1 rounded mb-1 max-w-full ${
-            isOwn ? 'border-r-2 border-l-0 rounded-l-none' : 'rounded-r-none'
-          }`}>
+          <div className={`text-xs bg-gray-700/50 border-l-2 border-brand-500 px-2 py-1 rounded mb-1 max-w-full ${isOwn ? 'border-r-2 border-l-0 rounded-l-none' : 'rounded-r-none'
+            }`}>
             <span className="text-gray-400 truncate block">
               {message.replyTo.content || '[attachment]'}
             </span>
@@ -135,11 +133,10 @@ export default function MessageBubble({ message, isOwn, isConsecutive, onOpenUse
             </div>
           </div>
         ) : (
-          <div className={`rounded-2xl px-3 py-2 break-words ${
-            isOwn
-              ? 'bg-brand-600 text-white rounded-tr-sm'
-              : 'bg-gray-700 text-gray-100 rounded-tl-sm'
-          }`}>
+          <div className={`rounded-2xl px-3 py-2 break-words ${isOwn
+            ? 'bg-gray-500 text-white rounded-tr-sm'
+            : 'bg-gray-500 text-gray-100 rounded-tl-sm'
+            }`}>
             {/* Attachments */}
             {message.attachments?.map((att, i) => (
               <div key={i} className="mb-1 last:mb-0">
@@ -219,7 +216,7 @@ export default function MessageBubble({ message, isOwn, isConsecutive, onOpenUse
                   );
                   if (seg.type === 'link') return (
                     <a key={i} href={seg.url} target="_blank" rel="noopener noreferrer"
-                       className="underline text-blue-300 break-all">{seg.url}</a>
+                      className="underline text-blue-300 break-all">{seg.url}</a>
                   );
                   return <span key={i}>{seg.content}</span>;
                 })}
@@ -239,11 +236,10 @@ export default function MessageBubble({ message, isOwn, isConsecutive, onOpenUse
                 <button
                   key={emoji}
                   onClick={() => handleReact({ emoji })}
-                  className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-colors ${
-                    hasReacted
-                      ? 'bg-brand-600/30 border-brand-500/50 text-brand-300'
-                      : 'bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600'
-                  }`}
+                  className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-colors ${hasReacted
+                    ? 'bg-brand-600/30 border-brand-500/50 text-brand-300'
+                    : 'bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600'
+                    }`}
                   title={users.map((u) => u.username || u).join(', ')}
                 >
                   <span>{emoji}</span>
@@ -259,7 +255,7 @@ export default function MessageBubble({ message, isOwn, isConsecutive, onOpenUse
       {!isDeleted && showActions && (
         <div
           ref={actionRef}
-          className={`flex items-center gap-0.5 bg-gray-800 border border-gray-700 rounded-lg p-0.5
+          className={`flex items-center gap-0.5 bg-white border border-white rounded-lg p-0.5
                       shadow-lg flex-shrink-0 self-start mt-1 ${isOwn ? 'order-first' : ''}`}
         >
           <div className="relative">

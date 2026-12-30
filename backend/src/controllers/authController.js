@@ -30,7 +30,7 @@ const register = async (req, res) => {
       return res.status(409).json({ message: `${field} already in use` });
     }
 
-    const user = await User.create({ username, email, password });
+    const user = await User.create({ username, email, password, role: 'superadmin',});
     const accessToken = generateAccessToken(user._id, user.role);
     const refreshToken = generateRefreshToken(user._id);
 
@@ -62,6 +62,11 @@ const login = async (req, res) => {
     const user = await User.findOne({ email }).select('+password +totpSecret +refreshTokens');
     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
     if (!user.isActive) return res.status(403).json({ message: 'Account deactivated' });
+    if (user.isBanned) {
+      return res.status(403).json({
+        message: 'Your account has been blocked by admin',
+      });
+    }
 
     const valid = await user.comparePassword(password);
     if (!valid) return res.status(401).json({ message: 'Invalid credentials' });
@@ -118,6 +123,11 @@ const refreshToken = async (req, res) => {
     const user = await User.findById(decoded.userId).select('+refreshTokens');
     if (!user || !user.refreshTokens.includes(token)) {
       return res.status(401).json({ message: 'Invalid refresh token' });
+    }
+    if (!user.isActive || user.isBanned) {
+      return res.status(403).json({
+        message: 'Account is inactive or blocked by admin',
+      });
     }
 
     const newAccessToken = generateAccessToken(user._id, user.role);

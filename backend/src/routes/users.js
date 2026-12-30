@@ -3,7 +3,7 @@ const router = express.Router();
 const {
   getProfile, updateProfile, updateAvatar, updateStatus,
   blockUser, unblockUser, sendFriendRequest, respondFriendRequest,
-  getFriendRequests, searchUsers, getBlockedUsers,
+  getFriendRequests, searchUsers, getBlockedUsers, getMyFriends,
 } = require('../controllers/userController');
 const { authenticate } = require('../middleware/auth');
 const { avatarUpload } = require('../middleware/upload');
@@ -15,6 +15,7 @@ router.put('/me/avatar', authenticate, avatarUpload.single('avatar'), updateAvat
 router.put('/me/status', authenticate, updateStatus);
 router.get('/me/blocked', authenticate, getBlockedUsers);
 router.get('/me/friend-requests', authenticate, getFriendRequests);
+router.get('/me/friends', authenticate, getMyFriends);
 
 router.get('/:id', authenticate, getProfile);
 router.post('/:userId/block', authenticate, blockUser);

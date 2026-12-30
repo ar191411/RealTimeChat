@@ -24,7 +24,7 @@ export default function Avatar({ user, size = 'md', className = '' }) {
 
   return (
     <div
-      className={`${sizeClass} rounded-full flex items-center justify-center flex-shrink-0 font-semibold select-none bg-indigo-600 text-white ${className}`}
+      className={`${sizeClass} rounded-full flex items-center justify-center flex-shrink-0 font-semibold select-none bg-green-700 text-white ${className}`}
     >
       {getInitials(user?.username)}
     </div>

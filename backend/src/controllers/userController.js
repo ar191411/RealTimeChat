@@ -213,23 +213,49 @@ const getFriendRequests = async (req, res) => {
 
 const searchUsers = async (req, res) => {
   try {
-    const { q } = req.query;
-    if (!q || q.length < 2) return res.json({ users: [] });
+    const q = req.query.q?.trim() || '';
 
-    const users = await User.find({
-      $or: [
-        { username: { $regex: q, $options: 'i' } },
-        { email: { $regex: q, $options: 'i' } },
-      ],
+    const filter = {
       _id: { $ne: req.user._id },
       isActive: true,
-    })
+    };
+
+    if (q) {
+      if (q.length < 2) {
+        return res.json({ users: [] });
+      }
+
+      const safeQuery = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+      filter.$or = [
+        { username: { $regex: safeQuery, $options: 'i' } },
+        { email: { $regex: safeQuery, $options: 'i' } },
+      ];
+    }
+
+    const users = await User.find(filter)
       .select('username avatar status customStatus')
-      .limit(20);
+      .sort({ username: 1 })
+      .limit(50);
 
     res.json({ users });
-  } catch {
+  } catch (error) {
+    console.error('Search users error:', error);
     res.status(500).json({ message: 'Server error' });
+  }
+};
+
+const getMyFriends = async (req, res) => {
+  try {
+    const currentUser = await User.findById(req.user._id)
+      .populate('friends', 'username avatar status customStatus');
+
+    res.json({
+      friends: currentUser?.friends || [],
+    });
+  } catch (error) {
+    console.error('Get friends error:', error);
+    res.status(500).json({ message: 'Failed to load friends' });
   }
 };
 
@@ -254,4 +280,5 @@ module.exports = {
   getFriendRequests,
   searchUsers,
   getBlockedUsers,
+  getMyFriends,
 };

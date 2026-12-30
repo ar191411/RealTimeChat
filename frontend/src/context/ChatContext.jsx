@@ -77,6 +77,21 @@ export const ChatProvider = ({ children }) => {
     [socket, loadMessages]
   );
 
+  // Close active chat and return to chat selection
+  const closeChat = useCallback(() => {
+    if (!activeChat) return;
+
+    if (socket) {
+      if (activeChat.type === 'group') {
+        socket.emit('leave_group_room', activeChat.id);
+      } else {
+        socket.emit('leave_dm_room', activeChat.id);
+      }
+    }
+
+    setActiveChat(null);
+  }, [activeChat, socket]);
+
   // Add message to local state
   const addMessage = useCallback((chatId, message) => {
     setMessages((prev) => {
@@ -98,6 +113,20 @@ export const ChatProvider = ({ children }) => {
       if (!activeChat || activeChat.id !== chatId) {
         setUnreadCounts((prev) => ({ ...prev, [chatId]: (prev[chatId] || 0) + 1 }));
       }
+      // Update group last message
+      if (message.group) {
+        setGroups((prev) =>
+          prev.map((g) =>
+            g._id === message.group
+              ? {
+                ...g,
+                lastMessage: message,
+                lastActivity: message.createdAt,
+              }
+              : g
+          )
+        );
+      }
 
       // Update conversation last message
       if (message.conversation) {
@@ -113,8 +142,26 @@ export const ChatProvider = ({ children }) => {
 
     const handleDMMessage = ({ message, conversationId }) => {
       addMessage(conversationId, message);
+
+      // Update last message in conversation list
+      setConversations((prev) =>
+        prev.map((c) =>
+          c._id === conversationId
+            ? {
+              ...c,
+              lastMessage: message,
+              lastActivity: message.createdAt,
+            }
+            : c
+        )
+      );
+
+      // Update unread count
       if (!activeChat || activeChat.id !== conversationId) {
-        setUnreadCounts((prev) => ({ ...prev, [conversationId]: (prev[conversationId] || 0) + 1 }));
+        setUnreadCounts((prev) => ({
+          ...prev,
+          [conversationId]: (prev[conversationId] || 0) + 1,
+        }));
       }
     };
 
@@ -242,6 +289,7 @@ export const ChatProvider = ({ children }) => {
   const value = {
     activeChat,
     openChat,
+    closeChat,
     groups,
     setGroups,
     conversations,

@@ -53,13 +53,31 @@ const getGroups = async (req, res) => {
 
 const getMyGroups = async (req, res) => {
   try {
-    const groups = await Group.find({ 'members.user': req.user._id, isActive: true })
+    const groups = await Group.find({
+      'members.user': req.user._id,
+      isActive: true,
+    })
       .populate('createdBy', 'username avatar')
       .populate('admins', 'username avatar')
       .populate('members.user', 'username avatar status')
       .sort({ updatedAt: -1 });
-    res.json({ groups });
-  } catch {
+
+    const groupsWithLastMessage = await Promise.all(
+      groups.map(async (group) => {
+        const lastMessage = await Message.findOne({
+          group: group._id,
+        }).sort({ createdAt: -1 });
+
+        return {
+          ...group.toObject(),
+          lastMessage,
+        };
+      })
+    );
+
+    res.json({ groups: groupsWithLastMessage });
+  } catch (err) {
+    console.error('Get my groups error:', err);
     res.status(500).json({ message: 'Server error' });
   }
 };

@@ -7,6 +7,7 @@ import { formatRelative } from '../../utils/helpers';
 export default function ContentModeration() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [openActionId, setOpenActionId] = useState(null);
 
   useEffect(() => {
     api.get('/admin/flagged')
@@ -21,6 +22,23 @@ export default function ContentModeration() {
       toast.success(action === 'delete' ? 'Message deleted' : 'Flag dismissed');
     } catch {
       toast.error('Failed');
+    }
+  };
+  const handleBlockUser = async (userId) => {
+    if (!window.confirm('Are you sure you want to block this user?')) return;
+
+    try {
+      await api.post(`/admin/users/${userId}/block`, {
+        reason: 'Blocked due to inappropriate content',
+      });
+
+      setMessages((ms) =>
+        ms.filter((m) => m.sender?._id !== userId)
+      );
+
+      toast.success('User blocked successfully');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to block user');
     }
   };
 
@@ -58,19 +76,53 @@ export default function ContentModeration() {
                   {m.isDeleted ? <em className="text-gray-500">Message deleted</em> : m.content}
                 </p>
               </div>
-              <div className="flex flex-col gap-1.5 flex-shrink-0">
+              <div className="flex flex-col gap-1.5 flex-shrink-0 relative">
+
                 <button
-                  onClick={() => handleModerate(m._id, 'delete')}
-                  className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded bg-red-900/30 text-red-400 hover:bg-red-900/50"
+                  onClick={() =>
+                    setOpenActionId(openActionId === m._id ? null : m._id)
+                  }
+                  className="text-xs px-3 py-1.5 rounded bg-blue-900/40 text-blue-400 hover:bg-blue-900/60"
                 >
-                  <Trash2 size={12} /> Delete
+                  Action ▼
                 </button>
-                <button
-                  onClick={() => handleModerate(m._id, 'dismiss')}
-                  className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded bg-gray-700 text-gray-300 hover:bg-gray-600"
-                >
-                  <CheckCircle size={12} /> Dismiss
-                </button>
+
+                {openActionId === m._id && (
+                  <div className="absolute right-0 top-8 z-50 w-36 rounded-lg bg-gray-800 border border-gray-700 shadow-lg">
+
+                    <button
+                      onClick={() => {
+                        setOpenActionId(null);
+                        handleBlockUser(m.sender?._id);
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-gray-700"
+                    >
+                      Block User
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setOpenActionId(null);
+                        handleModerate(m._id, 'delete');
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm text-gray-300 hover:bg-gray-700"
+                    >
+                      Delete Message
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setOpenActionId(null);
+                        handleModerate(m._id, 'dismiss');
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm text-gray-300 hover:bg-gray-700"
+                    >
+                      Dismiss
+                    </button>
+
+                  </div>
+                )}
+
               </div>
             </div>
           </div>

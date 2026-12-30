@@ -1,11 +1,12 @@
 import { useChat } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
 import Avatar from '../common/Avatar';
-import { X, Crown, Shield, UserMinus, UserPlus, Trash2, Settings } from 'lucide-react';
-import { useState } from 'react';
+import { X, Crown, Shield, UserMinus, UserPlus, Trash2, Settings, Camera } from 'lucide-react';
+
 import GroupMembers from './GroupMembers';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
+import { useState, useRef } from 'react';
 
 export default function GroupInfo({ onClose, onOpenUserProfile }) {
   const { activeChat, groups, setGroups, loadMyGroups } = useChat();
@@ -14,6 +15,8 @@ export default function GroupInfo({ onClose, onOpenUserProfile }) {
   const [addingUser, setAddingUser] = useState(false);
   const [searchUser, setSearchUser] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileInputRef = useRef(null);
 
   const group = groups.find((g) => g._id === activeChat?.id) || activeChat?.data;
   if (!group) return null;
@@ -21,6 +24,39 @@ export default function GroupInfo({ onClose, onOpenUserProfile }) {
   const isGroupAdmin = group.admins?.some((a) => (a._id || a) === user?._id) ||
     group.createdBy?._id === user?._id ||
     user?.role === 'superadmin';
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    setUploadingAvatar(true);
+
+    try {
+      const { data } = await api.put(
+        `/groups/${group._id}`,
+        formData
+      );
+
+      setGroups((prev) =>
+        prev.map((g) =>
+          g._id === group._id
+            ? { ...g, ...data.group }
+            : g
+        )
+      );
+
+      toast.success('Group photo updated');
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || 'Failed to update group photo'
+      );
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = '';
+    }
+  };
 
   const handleLeave = async () => {
     if (!confirm('Leave this group?')) return;
@@ -68,13 +104,34 @@ export default function GroupInfo({ onClose, onOpenUserProfile }) {
 
       {/* Group avatar + name */}
       <div className="p-4 flex flex-col items-center gap-2 border-b border-gray-700">
-        <div className="w-16 h-16 bg-gray-700 rounded-xl flex items-center justify-center overflow-hidden">
-          {group.avatar ? (
-            <img src={group.avatar} className="w-full h-full object-cover" alt="" />
-          ) : (
-            <span className="text-2xl font-bold text-gray-400">
-              {group.name?.[0]?.toUpperCase()}
-            </span>
+        <div className="relative w-16 h-16">
+          <div className="w-16 h-16 bg-gray-700 rounded-xl flex items-center justify-center overflow-hidden">
+            {group.avatar ? (
+              <img src={group.avatar} className="w-full h-full object-cover" alt="Group" />
+            ) : (
+              <span className="text-2xl font-bold text-gray-400">
+                {group.name?.[0]?.toUpperCase()}
+              </span>
+            )}
+          </div>
+
+          {isGroupAdmin && (
+            <>
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef}
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingAvatar}
+                className="absolute -bottom-2 -right-2 bg-brand-500 text-white p-1.5 rounded-full"
+              >
+                {uploadingAvatar ? '...' : <Camera size={14} />}
+              </button>
+            </>
           )}
         </div>
         <h4 className="text-lg font-bold text-white">{group.name}</h4>

@@ -68,7 +68,7 @@ export default function LoginForm({ onNeedsTOTP }) {
         </div>
       </div>
 
-      <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2" disabled={loading}>
+      <button type="submit" className="w-full flex items-center justify-center gap-2 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
         {loading ? (
           <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
         ) : (

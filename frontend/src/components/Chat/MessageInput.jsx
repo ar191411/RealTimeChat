@@ -8,7 +8,7 @@ import EmojiPickerComponent from './EmojiPicker';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
 import {
-  Send, Smile, Paperclip, X, Image, FileText, Film, Music,
+  Send, Smile, Paperclip, X, Image, FileText, Film, Music, Mic, Square,
 } from 'lucide-react';
 import { getFileUrl, formatFileSize } from '../../utils/helpers';
 
@@ -21,6 +21,14 @@ export default function MessageInput() {
   const { socket } = useSocket();
   const [content, setContent] = useState('');
   const [files, setFiles] = useState([]);
+  const [isRecording, setIsRecording] = useState(false);
+  const [voiceFile, setVoiceFile] = useState(null);
+  const [voicePreview, setVoicePreview] = useState('');
+  const [recordingTime, setRecordingTime] = useState(0);
+
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
+  const recordingTimerRef = useRef(null);
   const [filePreviews, setFilePreviews] = useState([]);
   const [showEmoji, setShowEmoji] = useState(false);
   const [sending, setSending] = useState(false);
@@ -84,6 +92,69 @@ export default function MessageInput() {
     if (e.target.files) addFiles(Array.from(e.target.files));
     e.target.value = '';
   };
+  // Start voice recording
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
+
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : '';
+
+      const recorder = new MediaRecorder(
+        stream,
+        mimeType ? { mimeType } : undefined
+      );
+
+      mediaRecorderRef.current = recorder;
+      audioChunksRef.current = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, {
+          type: recorder.mimeType || 'audio/webm',
+        });
+        console.log('Voice size:', audioBlob.size, 'Type:', audioBlob.type);
+
+        const audio = new File(
+          [audioBlob],
+          `voice-message-${Date.now()}.webm`,
+          { type: recorder.mimeType || 'audio/webm' }
+        );
+
+        setVoiceFile(audio);
+        setVoicePreview(URL.createObjectURL(audio));
+        stream.getTracks().forEach((track) => track.stop());
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      setRecordingTime(0);
+
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingTime((prev) => prev + 1);
+      }, 1000);
+    } catch (error) {
+      toast.error('Microphone permission is required');
+    }
+  };
+
+  // Stop voice recording
+  const stopRecording = () => {
+    if (mediaRecorderRef.current?.state === 'recording') {
+      mediaRecorderRef.current.stop();
+    }
+
+    clearInterval(recordingTimerRef.current);
+    setIsRecording(false);
+  };
 
   const emitTyping = useCallback(() => {
     if (!socket || !chatId) return;
@@ -105,7 +176,7 @@ export default function MessageInput() {
   }, [socket, chatId, chatType]);
 
   const sendMessage = async () => {
-    if (!content.trim() && files.length === 0) return;
+    if (!content.trim() && files.length === 0 && !voiceFile) return;
     if (!activeChat) return;
     setSending(true);
 
@@ -118,20 +189,22 @@ export default function MessageInput() {
       const formData = new FormData();
       if (content.trim()) formData.append('content', content.trim());
       files.forEach((file) => formData.append('files', file));
+      if (voiceFile) formData.append('files', voiceFile);
 
       const url =
         chatType === 'group'
           ? `/messages/group/${chatId}`
           : `/messages/dm/${activeChat.data?.participants?.find((p) => p._id !== user?._id)?._id || chatId}`;
 
-      const { data } = await api.post(url, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const { data } = await api.post(url, formData);
 
       setContent('');
       setFiles([]);
       setFilePreviews([]);
       setShowEmoji(false);
+      setVoiceFile(null);
+      setVoicePreview('');
+      setRecordingTime(0);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to send message');
     } finally {
@@ -161,7 +234,7 @@ export default function MessageInput() {
   if (!activeChat) return null;
 
   return (
-    <div className="px-4 pb-4 pt-2 flex-shrink-0">
+    <div className="relative px-4 pb-4 pt-2 flex-shrink-0">
       {/* File previews */}
       {filePreviews.length > 0 && (
         <div className="flex gap-2 mb-2 flex-wrap">
@@ -192,16 +265,41 @@ export default function MessageInput() {
           ))}
         </div>
       )}
+      {/* Voice Preview */}
+      {voicePreview && (
+        <div className="flex items-center gap-2 mb-2 bg-gray-700 rounded-lg p-2">
+          <audio src={voicePreview} controls className="flex-1" />
+          <button
+            type="button"
+            onClick={sendMessage}
+            disabled={sending}
+            className="text-indigo-400 hover:text-indigo-300 p-2"
+            title="Send voice message"
+          >
+            <Send size={20} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              URL.revokeObjectURL(voicePreview);
+              setVoicePreview('');
+              setVoiceFile(null);
+            }}
+            className="text-red-400 p-2"
+          >
+            <X size={18} />
+          </button>
+        </div>
+      )}
 
       {/* Input area */}
-      <div className="relative flex items-end gap-2 bg-gray-700 rounded-xl px-3 py-2">
+      <div className="relative flex items-end gap-2 bg-green-700 rounded-xl px-3 py-2">
         {/* Emoji button */}
         <button
           type="button"
           onClick={() => setShowEmoji((v) => !v)}
-          className={`p-1.5 rounded-lg transition-colors flex-shrink-0 ${
-            showEmoji ? 'text-brand-400' : 'text-gray-400 hover:text-gray-200'
-          }`}
+          className={`p-1.5 rounded-lg transition-colors flex-shrink-0 ${showEmoji ? 'text-brand-400' : 'text-gray-400 hover:text-gray-200'
+            }`}
         >
           <Smile size={20} />
         </button>
@@ -210,8 +308,8 @@ export default function MessageInput() {
         <textarea
           ref={textareaRef}
           rows={1}
-          className="flex-1 bg-transparent text-gray-100 resize-none outline-none text-sm
-                     placeholder-gray-500 min-h-[36px] max-h-[150px] py-1.5"
+          className="flex-1 bg-transparent text-white resize-none outline-none text-sm
+                     placeholder-gray-100 min-h-[36px] max-h-[150px] py-1.5"
           placeholder={`Message ${activeChat?.data?.name || '...'}`}
           value={content}
           onChange={(e) => {
@@ -222,6 +320,26 @@ export default function MessageInput() {
           }}
           onKeyDown={handleKeyDown}
         />
+        {/* Voice Recording Button */}
+        {isRecording ? (
+          <button
+            type="button"
+            onClick={stopRecording}
+            className="p-2 text-red-400 hover:text-red-300 rounded-lg"
+            title="Stop recording"
+          >
+            <Square size={20} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={startRecording}
+            className="p-1.5 text-gray-400 hover:text-gray-200 rounded-lg"
+            title="Record voice message"
+          >
+            <Mic size={20} />
+          </button>
+        )}
 
         {/* File attach */}
         <button
@@ -243,8 +361,8 @@ export default function MessageInput() {
         {/* Send button */}
         <button
           onClick={sendMessage}
-          disabled={sending || (!content.trim() && files.length === 0)}
-          className="p-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg flex-shrink-0
+          disabled={sending || isRecording || (!content.trim() && files.length === 0 && !voiceFile)}
+          className="p-2 bg-green-700 hover:bg-gray-700 text-white rounded-lg flex-shrink-0
                      disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           {sending ? (

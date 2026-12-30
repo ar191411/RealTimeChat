@@ -7,18 +7,32 @@ import StatusBadge from '../common/StatusBadge';
 import { Crown, Shield, MessageCircle, UserMinus } from 'lucide-react';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 export default function UserList({ groupId, members, onOpenUserProfile }) {
   const { user, isAdmin } = useAuth();
   const { openChat, loadConversations } = useChat();
   const { onlineUsers } = useSocket();
+  const navigate = useNavigate();
 
   const handleDM = async (targetUser) => {
     try {
-      // Find or create conversation
-      const { data } = await api.post(`/messages/dm/${targetUser._id}`, { content: '' });
+      const { data } = await api.post(
+        `/messages/dm/${targetUser._id}`,
+        { content: '' }
+      );
+
       await loadConversations();
-      openChat('dm', data.conversationId, null);
+
+      const conversation = {
+        _id: data.conversationId,
+        participants: [user, targetUser],
+      };
+
+      openChat('dm', data.conversationId, conversation);
+
+      navigate(`/chat/dm/${data.conversationId}`);
+
       toast.success(`Chat with ${targetUser.username} opened`);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Cannot start DM');

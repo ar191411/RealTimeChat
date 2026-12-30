@@ -20,11 +20,23 @@ export default function App() {
               position="top-right"
               toastOptions={{
                 style: {
-                  background: '#1f2937',
-                  color: '#f3f4f6',
-                  border: '1px solid #374151',
+                  background: '#15803d',
+                  color: '#ffffff',
+                  border: '1px solid #166534',
                 },
-                success: { iconTheme: { primary: '#6366f1', secondary: '#f3f4f6' } },
+                success: {
+                  iconTheme: {
+                    primary: '#ffffff',
+                    secondary: '#15803d',
+                  },
+                },
+                error: {
+                  style: {
+                    background: '#b91c1c',
+                    color: '#ffffff',
+                    border: '1px solid #991b1b',
+                  },
+                },
               }}
             />
             <Routes>

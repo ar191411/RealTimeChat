@@ -3,46 +3,72 @@
 @tailwind utilities;
 
 @layer base {
-  html { @apply h-full; }
-  body { @apply h-full bg-gray-900 text-gray-100 antialiased; }
-  #root { @apply h-full; }
+  html {
+    @apply h-full;
+  }
 
-  * { @apply box-border; }
+  body {
+    @apply h-full bg-[#f4efff] text-[#30204f] antialiased;
+  }
 
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { @apply bg-transparent; }
-  ::-webkit-scrollbar-thumb { @apply bg-gray-600 rounded-full; }
-  ::-webkit-scrollbar-thumb:hover { @apply bg-gray-500; }
+  #root {
+    @apply h-full;
+  }
+
+  * {
+    @apply box-border;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-[#68a282] rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-[#017e42];
+  }
 }
 
 @layer components {
   .btn-primary {
-    @apply px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium
-           transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed
-           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-gray-900;
+    @apply px-4 py-2 bg-[#f1f0f2ee] hover:bg-[#bbefca] text-black rounded-lg font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#a78bfa] focus:ring-offset-2 focus:ring-offset-[#f4efff];
   }
+
   .btn-secondary {
-    @apply px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg font-medium
-           transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-gray-500;
+    @apply px-4 py-2 bg-[#e9defb] hover:bg-[#ddcdf7] text-[#50347f] rounded-lg font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#a78bfa];
   }
+
   .btn-danger {
-    @apply px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium
-           transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-red-500;
+    @apply px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-red-500;
   }
+
   .input-field {
-    @apply w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-100
-           placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500
-           focus:border-transparent transition-colors duration-150;
+    @apply w-full px-3 py-2 bg-white border border-[#d9c9f5] rounded-lg text-[#30204f] placeholder-[#a18bbf] focus:outline-none focus:ring-2 focus:ring-[#8df8af] focus:border-transparent transition-colors duration-150;
   }
+
   .card {
-    @apply bg-gray-800 rounded-xl border border-gray-700/50;
+    @apply bg-gray-700 rounded-xl border border-[#e4d8f7];
   }
+
   .typing-dot {
-    @apply w-2 h-2 bg-gray-400 rounded-full;
+    @apply w-2 h-2 bg-[#9475d4] rounded-full;
     animation: bounceDot 1.4s infinite ease-in-out both;
   }
 }
 
 /* Message animations */
-.message-enter { animation: fadeIn 0.2s ease-in-out; }
-.sidebar-enter { animation: slideUp 0.2s ease-out; }
+.message-enter {
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.sidebar-enter {
+  animation: slideUp 0.2s ease-out;
+}

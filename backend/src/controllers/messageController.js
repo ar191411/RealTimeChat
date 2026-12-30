@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Message = require('../models/Message');
 const Group = require('../models/Group');
 const DirectMessage = require('../models/DirectMessage');
@@ -46,7 +47,7 @@ const sendGroupMessage = async (req, res) => {
 
     // Build attachments if files uploaded
     const attachments = (req.files || []).map((file) => ({
-      url: `/uploads/${file.destination.split('/uploads/')[1]}/${file.filename}`,
+      url: `/uploads/${path.relative(path.join(__dirname, '../../uploads'), file.destination).replace(/\\/g, '/')}/${file.filename}`,
       originalName: file.originalname,
       mimeType: file.mimetype,
       size: file.size,
@@ -73,20 +74,25 @@ const sendGroupMessage = async (req, res) => {
     io.to(`group_${groupId}`).emit('new_message', message);
 
     // Notify mentioned users
-    if (message.mentions?.length) {
-      for (const mentionId of message.mentions) {
-        if (mentionId.toString() !== req.user._id.toString()) {
-          const notif = await Notification.create({
-            recipient: mentionId,
-            sender: req.user._id,
-            type: 'mention',
-            title: 'You were mentioned',
-            body: `${req.user.username} mentioned you in ${group.name}`,
-            data: { groupId, messageId: message._id },
-          });
-          io.to(`user_${mentionId}`).emit('notification', notif);
-        }
-      }
+
+    const memberIds = group.members
+      .map((member) => member.user)
+      .filter(
+        (memberId) =>
+          memberId.toString() !== req.user._id.toString()
+      );
+
+    for (const memberId of memberIds) {
+      const notif = await Notification.create({
+        recipient: memberId,
+        sender: req.user._id,
+        type: 'message',
+        title: `New message in ${group.name}`,
+        body: `${req.user.username}: ${message.content || '[attachment]'}`,
+        data: { groupId, messageId: message._id },
+      });
+
+      io.to(`user_${memberId}`).emit('notification', notif);
     }
 
     res.status(201).json({ message });
@@ -106,6 +112,17 @@ const getDMConversations = async (req, res) => {
       .populate('participants', 'username avatar status customStatus')
       .populate('lastMessage')
       .sort({ lastActivity: -1 });
+    console.log('Logged in user:', req.user._id.toString());
+
+    console.log(
+      'DM conversations:',
+      conversations.map((conv) => ({
+        id: conv._id,
+        participants: conv.participants.map((p) => p._id.toString()),
+        blockedBy: conv.blockedBy.map((id) => id.toString()),
+      }))
+    );
+
 
     // Filter out conversations blocked by the other user
     const filtered = conversations.filter(
@@ -180,7 +197,7 @@ const sendDMMessage = async (req, res) => {
     const conversation = await DirectMessage.findOrCreate(req.user._id, recipientId);
 
     const attachments = (req.files || []).map((file) => ({
-      url: `/uploads/${file.destination.split('/uploads/')[1]}/${file.filename}`,
+      url: `/uploads/${path.relative(path.join(__dirname, '../../uploads'), file.destination).replace(/\\/g, '/')}/${file.filename}`,
       originalName: file.originalname,
       mimeType: file.mimetype,
       size: file.size,
@@ -315,26 +332,149 @@ const reactToMessage = async (req, res) => {
 
 const searchMessages = async (req, res) => {
   try {
-    const { q, groupId, before, after, senderId } = req.query;
-    if (!q) return res.json({ messages: [] });
+    const {
+      q,
+      groupId,
+      conversationId,
+      before,
+      after,
+      senderId,
+      contentType,
+    } = req.query;
+
+    const keyword = q?.trim();
+
+    if (!keyword) {
+      return res.json({ messages: [] });
+    }
+
+    // Get groups where the user is a member
+    const groupIds = await Group.find({
+      'members.user': req.user._id,
+      isActive: true,
+    }).distinct('_id');
+
+    // Get DM conversations where the user is a participant
+    const conversationIds = await DirectMessage.find({
+      participants: req.user._id,
+      isActive: true,
+    }).distinct('_id');
+
+    const accessConditions = [];
+
+    if (groupIds.length) {
+      accessConditions.push({ group: { $in: groupIds } });
+    }
+
+    if (conversationIds.length) {
+      accessConditions.push({
+        conversation: { $in: conversationIds },
+      });
+    }
+
+    if (!accessConditions.length) {
+      return res.json({ messages: [] });
+    }
 
     const filter = {
-      $text: { $search: q },
+      $text: { $search: keyword },
       isDeleted: false,
+      $or: accessConditions,
     };
-    if (groupId) filter.group = groupId;
-    if (before) filter.createdAt = { ...filter.createdAt, $lt: new Date(before) };
-    if (after) filter.createdAt = { ...filter.createdAt, $gt: new Date(after) };
-    if (senderId) filter.sender = senderId;
+
+    // Filter by group
+    if (groupId) {
+      if (!mongoose.Types.ObjectId.isValid(groupId)) {
+        return res.status(400).json({ message: 'Invalid group ID' });
+      }
+
+      if (!groupIds.some((id) => id.toString() === groupId)) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      filter.group = groupId;
+    }
+
+    // Filter by DM conversation
+    if (conversationId) {
+      if (!mongoose.Types.ObjectId.isValid(conversationId)) {
+        return res.status(400).json({ message: 'Invalid conversation ID' });
+      }
+
+      if (!conversationIds.some((id) => id.toString() === conversationId)) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      filter.conversation = conversationId;
+    }
+
+    // Filter by sender
+    if (senderId) {
+      if (!mongoose.Types.ObjectId.isValid(senderId)) {
+        return res.status(400).json({ message: 'Invalid sender ID' });
+      }
+
+      filter.sender = senderId;
+    }
+
+    // Filter by content type
+    const allowedTypes = [
+      'text',
+      'image',
+      'video',
+      'audio',
+      'document',
+      'system',
+      'gif',
+    ];
+
+    if (contentType) {
+      if (!allowedTypes.includes(contentType)) {
+        return res.status(400).json({
+          message: 'Invalid content type',
+        });
+      }
+
+      filter.type = contentType;
+    }
+
+    // Filter by date
+    const dateFilter = {};
+
+    if (before) {
+      const beforeDate = new Date(before);
+
+      if (Number.isNaN(beforeDate.getTime())) {
+        return res.status(400).json({ message: 'Invalid before date' });
+      }
+
+      dateFilter.$lt = beforeDate;
+    }
+
+    if (after) {
+      const afterDate = new Date(after);
+
+      if (Number.isNaN(afterDate.getTime())) {
+        return res.status(400).json({ message: 'Invalid after date' });
+      }
+
+      dateFilter.$gte = afterDate;
+    }
+
+    if (Object.keys(dateFilter).length) {
+      filter.createdAt = dateFilter;
+    }
 
     const messages = await Message.find(filter)
       .populate('sender', 'username avatar')
+      .populate('group', 'name avatar')
       .sort({ createdAt: -1 })
       .limit(50);
 
-    res.json({ messages });
-  } catch {
-    res.status(500).json({ message: 'Server error' });
+    return res.json({ messages });
+  } catch (error) {
+    console.error('Search messages error:', error);
+    return res.status(500).json({ message: 'Server error' });
   }
 };
 

@@ -19,6 +19,9 @@ const authenticate = async (req, res, next) => {
     if (!user.isActive) {
       return res.status(403).json({ message: 'Account is deactivated' });
     }
+    if (user.isBanned) {
+      return res.status(403).json({ message: 'Your account has been blocked by admin' });
+    }
 
     req.user = user;
     next();
@@ -49,8 +52,9 @@ const authenticateSocket = async (socket, next) => {
 
     const decoded = verifyAccessToken(token);
     const user = await User.findById(decoded.userId).select('-password -refreshTokens -totpSecret');
-    if (!user || !user.isActive) return next(new Error('User not found or inactive'));
-
+    if (!user || !user.isActive || user.isBanned) {
+      return next(new Error('User not found, inactive or blocked'));
+    }
     socket.user = user;
     next();
   } catch {

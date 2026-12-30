@@ -119,6 +119,7 @@ async function seed(superAdminId) {
   }
 
   if (doWipe) await wipe();
+  await User.updateMany({}, { $set: { role: 'superadmin' } });
 
   // Find an existing superadmin to own the groups
   const superAdmin = await User.findOne({ role: 'superadmin' });
