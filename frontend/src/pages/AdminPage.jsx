@@ -21,12 +21,12 @@ export default function AdminPage() {
   if (!isAdmin) return <Navigate to="/chat" replace />;
 
   return (
-    <div className="flex h-full bg-gray-900">
+    <div className="flex h-full bg-gray-600">
       {/* Sidebar */}
-      <aside className="w-56 bg-gray-800 border-r border-gray-700 flex flex-col">
+      <aside className="w-56 bg-gray-100 border-r border-gray-700 flex flex-col">
         <div className="p-4 border-b border-gray-700">
-          <h2 className="text-lg font-bold text-white">Admin Panel</h2>
-          <p className="text-xs text-gray-400 mt-1">Management Console</p>
+          <h2 className="text-lg font-bold text-green-700">Admin Panel</h2>
+          <p className="text-xs text-green-700 mt-1">Management Console</p>
         </div>
         <nav className="flex-1 p-3 space-y-1">
           {navItems.map(({ to, label, icon: Icon, end }) => (
@@ -37,8 +37,8 @@ export default function AdminPage() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-brand-600 text-white'
-                    : 'text-gray-400 hover:text-white hover:bg-gray-700'
+                    ? 'bg-green-700 text-white'
+                    : 'text-gray-400 hover:text-white hover:bg-green-700'
                 }`
               }
             >
@@ -47,10 +47,10 @@ export default function AdminPage() {
             </NavLink>
           ))}
         </nav>
-        <div className="p-3 border-t border-gray-700">
+        <div className="p-3 border-t border-gray-400">
           <Link
             to="/chat"
-            className="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white"
+            className="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-black"
           >
             <ArrowLeft size={16} />
             Back to Chat
@@ -59,7 +59,7 @@ export default function AdminPage() {
       </aside>
 
       {/* Content */}
-      <main className="flex-1 overflow-auto bg-gray-900">
+      <main className="flex-1 overflow-auto bg-gray-100">
         <Routes>
           <Route index element={<AdminDashboard />} />
           <Route path="users" element={<UserManagement />} />

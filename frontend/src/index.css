@@ -43,7 +43,7 @@
   }
 
   .btn-secondary {
-    @apply px-4 py-2 bg-[#e9defb] hover:bg-[#ddcdf7] text-[#50347f] rounded-lg font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#a78bfa];
+    @apply px-4 py-2 bg-[#e9defb] hover:bg-[#ddcdf7] text-[#085c02] rounded-lg font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#a78bfa];
   }
 
   .btn-danger {
@@ -55,7 +55,7 @@
   }
 
   .card {
-    @apply bg-gray-700 rounded-xl border border-[#e4d8f7];
+    @apply bg-green-700 rounded-xl border border-[#e4d8f7];
   }
 
   .typing-dot {

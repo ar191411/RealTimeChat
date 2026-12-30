@@ -16,7 +16,7 @@ const MAX_FILES = 5;
 const TEXT_LIMIT = 5000;
 
 export default function MessageInput() {
-  const { activeChat, addMessage } = useChat();
+  const { activeChat, addMessage, loadConversations } = useChat();
   const { user } = useAuth();
   const { socket } = useSocket();
   const [content, setContent] = useState('');
@@ -197,6 +197,12 @@ export default function MessageInput() {
           : `/messages/dm/${activeChat.data?.participants?.find((p) => p._id !== user?._id)?._id || chatId}`;
 
       const { data } = await api.post(url, formData);
+
+      // Immediately update sender chat
+      if (data.message && data.conversationId) {
+        addMessage(data.conversationId, data.message);
+      }
+      await loadConversations();
 
       setContent('');
       setFiles([]);

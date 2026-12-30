@@ -68,9 +68,9 @@ export default function UserProfile({ userId, onClose }) {
   const isOnline = profile && onlineUsers.has(profile._id);
 
   return (
-    <div className="w-72 bg-gray-800 border-l border-gray-700 flex flex-col">
+    <div className="w-72 bg-white border-l border-gray-50 flex flex-col">
       <div className="flex items-center justify-between p-4 border-b border-gray-700">
-        <h3 className="text-sm font-semibold text-gray-100">Profile</h3>
+        <h3 className="text-sm font-semibold text-green-700">Profile</h3>
         <button onClick={onClose} className="text-gray-400 hover:text-gray-200">
           <X size={16} />
         </button>
@@ -83,7 +83,7 @@ export default function UserProfile({ userId, onClose }) {
       ) : (
         <div className="flex-1 overflow-y-auto">
           {/* Banner */}
-          <div className="h-16 bg-gradient-to-r from-indigo-700 to-purple-700" />
+          <div className="h-16 bg-gradient-to-r from-green-600 to-green-900" />
           <div className="px-4 pb-4">
             <div className="relative -mt-8 mb-3">
               <div className="relative inline-block">
@@ -91,12 +91,12 @@ export default function UserProfile({ userId, onClose }) {
                 <StatusBadge status={isOnline ? 'online' : profile.status} size="sm" />
               </div>
             </div>
-            <h2 className="text-base font-bold text-white">{profile.username}</h2>
+            <h2 className="text-base font-bold text-green-700">{profile.username}</h2>
             {profile.customStatus && (
-              <p className="text-xs text-gray-400 italic">{profile.customStatus}</p>
+              <p className="text-xs text-black italic">{profile.customStatus}</p>
             )}
             {profile.bio && (
-              <p className="text-sm text-gray-300 mt-2 leading-relaxed">{profile.bio}</p>
+              <p className="text-sm text-black mt-2 leading-relaxed">{profile.bio}</p>
             )}
             <p className="text-xs text-gray-500 mt-1 capitalize">
               {isOnline ? 'Online' : profile.status || 'Offline'}
@@ -123,7 +123,7 @@ export default function UserProfile({ userId, onClose }) {
                   className={`text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 ${
                     blocked
                       ? 'bg-gray-600 hover:bg-gray-500 text-gray-200'
-                      : 'bg-red-900/40 hover:bg-red-800/50 text-red-400'
+                      : 'bg-green-100 hover:bg-red-800/50 text-red-400'
                   }`}
                 >
                   {blocked ? <ShieldOff size={12} /> : <UserMinus size={12} />}

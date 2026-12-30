@@ -24,14 +24,14 @@ export default function AdminDashboard() {
 
   return (
     <div className="p-6 max-w-4xl space-y-6">
-      <h1 className="text-xl font-bold text-gray-100">Dashboard</h1>
+      <h1 className="text-xl font-bold text-green-700">Dashboard</h1>
       <div className="grid grid-cols-2 gap-4">
         {cards.map(({ label, value, icon: Icon, color }) => (
           <div key={label} className="card flex items-center gap-4">
             <Icon size={28} className={color} />
             <div>
-              <p className="text-2xl font-bold text-gray-100">{value.toLocaleString()}</p>
-              <p className="text-sm text-gray-400">{label}</p>
+              <p className="text-2xl font-bold text-gray-50">{value.toLocaleString()}</p>
+              <p className="text-sm text-gray-50">{label}</p>
             </div>
           </div>
         ))}
@@ -40,7 +40,7 @@ export default function AdminDashboard() {
       {/* Messages per day bar chart (simple CSS) */}
       {stats?.charts?.msgPerDay?.length > 0 && (
         <div className="card">
-          <h2 className="text-sm font-semibold text-gray-300 mb-4">Messages per Day (last 30 days)</h2>
+          <h2 className="text-sm font-semibold text-gray-50 mb-4">Messages per Day (last 30 days)</h2>
           <div className="flex items-end gap-1 h-24">
             {stats.charts.msgPerDay.slice(-30).map((d, i) => {
               const max = Math.max(...stats.charts.msgPerDay.map((x) => x.count), 1);
@@ -48,7 +48,7 @@ export default function AdminDashboard() {
               return (
                 <div key={i} className="flex-1 flex flex-col items-center gap-0.5 group relative">
                   <div
-                    className="w-full bg-indigo-500 rounded-t-sm"
+                    className="w-full bg-pink-500 rounded-t-sm"
                     style={{ height: `${pct}%`, minHeight: d.count > 0 ? 2 : 0 }}
                   />
                   <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] bg-gray-700 text-gray-200 px-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none">
@@ -69,7 +69,7 @@ export default function AdminDashboard() {
             {stats.charts.usersByRole.map((r) => (
               <div key={r._id} className="flex items-center gap-2 bg-gray-700/50 rounded-lg px-3 py-2">
                 <span className="text-sm font-medium text-gray-200 capitalize">{r._id}</span>
-                <span className="text-xs bg-indigo-600 text-white px-2 py-0.5 rounded-full">{r.count}</span>
+                <span className="text-xs bg-white text-black px-2 py-0.5 rounded-full">{r.count}</span>
               </div>
             ))}
           </div>

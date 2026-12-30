@@ -94,13 +94,16 @@ export const ChatProvider = ({ children }) => {
 
   // Add message to local state
   const addMessage = useCallback((chatId, message) => {
+    console.log('ADDING MESSAGE:', chatId, message._id);
+
     setMessages((prev) => {
       const existing = prev[chatId] || [];
+
       if (existing.find((m) => m._id === message._id)) return prev;
+
       return { ...prev, [chatId]: [...existing, message] };
     });
   }, []);
-
   // Handle incoming socket events
   useEffect(() => {
     if (!socket) return;
@@ -141,6 +144,7 @@ export const ChatProvider = ({ children }) => {
     };
 
     const handleDMMessage = ({ message, conversationId }) => {
+      console.log('DM SOCKET RECEIVED:', message, conversationId);
       addMessage(conversationId, message);
 
       // Update last message in conversation list

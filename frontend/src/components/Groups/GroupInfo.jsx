@@ -95,7 +95,7 @@ export default function GroupInfo({ onClose, onOpenUserProfile }) {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b border-gray-700 flex items-center justify-between">
+      <div className="p-4 border-b border-white flex items-center justify-between">
         <h3 className="font-semibold text-white">Group Info</h3>
         <button onClick={onClose} className="text-gray-400 hover:text-white">
           <X size={18} />

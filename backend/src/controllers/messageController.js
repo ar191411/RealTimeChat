@@ -224,7 +224,10 @@ const sendDMMessage = async (req, res) => {
     }, { arrayFilters: [{ 'elem.user': recipientId }] });
 
     const io = req.app.get('io');
-    io.to(`dm_${conversation._id}`).emit('new_dm_message', { message, conversationId: conversation._id });
+    io.to(`user_${recipientId}`).emit('new_dm_message', {
+      message,
+      conversationId: conversation._id,
+    });
 
     // Notify recipient
     const notif = await Notification.create({

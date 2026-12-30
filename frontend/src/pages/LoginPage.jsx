@@ -14,7 +14,7 @@ export default function LoginPage() {
   if (isAuthenticated) return <Navigate to={from} replace />;
 
   return (
-    <div className="min-h-full flex items-center justify-center px-4 bg-green-700">
+    <div className="min-h-full flex items-center justify-center px-4 bg-white">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -23,8 +23,8 @@ export default function LoginPage() {
               <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z" />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-white">ChatApp</h1>
-          <p className="text-white mt-1">Sign in to continue</p>
+          <h1 className="text-3xl font-bold text-green-700">ChatApp</h1>
+          <p className="text-green-700 mt-1">Sign in to continue</p>
         </div>
 
         <div className="card p-8">
@@ -37,9 +37,9 @@ export default function LoginPage() {
           )}
         </div>
 
-        <p className="text-center mt-6 text-white">
+        <p className="text-center mt-6 text-green-700">
           Don't have an account?{' '}
-          <Link to="/register" className="text-white hover:text-brand-300 font-medium">
+          <Link to="/register" className="text-green-700 hover:text-brand-300 font-medium">
             Register
           </Link>
         </p>

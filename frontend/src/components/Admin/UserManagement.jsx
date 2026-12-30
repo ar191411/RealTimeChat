@@ -56,8 +56,8 @@ export default function UserManagement() {
   return (
     <div className="p-6 max-w-5xl space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-100">User Management</h1>
-        <span className="text-sm text-gray-400">{total} users</span>
+        <h1 className="text-xl font-bold text-green-700">User Management</h1>
+        <span className="text-sm text-green-700">{total} users</span>
       </div>
 
       <div className="relative w-64">
@@ -73,7 +73,7 @@ export default function UserManagement() {
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400 border-b border-gray-700">
+            <tr className="text-left text-white border-b border-gray-700">
               <th className="py-2 pr-4">User</th>
               <th className="py-2 pr-4">Email</th>
               <th className="py-2 pr-4">Role</th>

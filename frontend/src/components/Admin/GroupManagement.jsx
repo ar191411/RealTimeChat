@@ -36,14 +36,14 @@ export default function GroupManagement() {
   return (
     <div className="p-6 max-w-4xl space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-100">Group Management</h1>
-        <span className="text-sm text-gray-400">{total} groups</span>
+        <h1 className="text-xl font-bold text-green-700">Group Management</h1>
+        <span className="text-sm text-green-700">{total} groups</span>
       </div>
 
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400 border-b border-gray-700">
+            <tr className="text-left text-white border-b border-gray-700">
               <th className="py-2 pr-4">Name</th>
               <th className="py-2 pr-4">Type</th>
               <th className="py-2 pr-4">Members</th>
@@ -62,8 +62,8 @@ export default function GroupManagement() {
                     {g.type}
                   </span>
                 </td>
-                <td className="py-2.5 pr-4 text-gray-400">{g.members?.length ?? 0}</td>
-                <td className="py-2.5 pr-4 text-gray-500 text-xs">
+                <td className="py-2.5 pr-4 text-gray-50">{g.members?.length ?? 0}</td>
+                <td className="py-2.5 pr-4 text-gray-50 text-xs">
                   {new Date(g.createdAt).toLocaleDateString()}
                 </td>
                 <td className="py-2.5">

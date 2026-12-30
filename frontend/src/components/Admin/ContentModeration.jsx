@@ -44,8 +44,8 @@ export default function ContentModeration() {
 
   return (
     <div className="p-6 max-w-3xl space-y-4">
-      <h1 className="text-xl font-bold text-gray-100">Content Moderation</h1>
-      <p className="text-sm text-gray-400">Flagged messages awaiting review</p>
+      <h1 className="text-xl font-bold text-green-700">Content Moderation</h1>
+      <p className="text-sm text-green-700">Flagged messages awaiting review</p>
 
       {loading && <p className="text-gray-500">Loading…</p>}
 
@@ -62,12 +62,12 @@ export default function ContentModeration() {
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <Flag size={12} className="text-red-400" />
+                  <Flag size={12} className="text-pink-700" />
                   <span className="text-xs text-gray-400">
                     {m.sender?.username ?? 'Unknown'} · {formatRelative(m.createdAt)}
                   </span>
                   {m.flagReason && (
-                    <span className="text-xs bg-red-900/30 text-red-400 px-2 py-0.5 rounded-full">
+                    <span className="text-xs bg-red-900/30 text-white px-2 py-0.5 rounded-full">
                       {m.flagReason}
                     </span>
                   )}
@@ -82,7 +82,7 @@ export default function ContentModeration() {
                   onClick={() =>
                     setOpenActionId(openActionId === m._id ? null : m._id)
                   }
-                  className="text-xs px-3 py-1.5 rounded bg-blue-900/40 text-blue-400 hover:bg-blue-900/60"
+                  className="text-xs px-3 py-1.5 rounded bg-blue-900/40 text-white hover:bg-blue-900/60"
                 >
                   Action ▼
                 </button>
